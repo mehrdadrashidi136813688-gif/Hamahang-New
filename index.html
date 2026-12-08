@@ -1041,11 +1041,7 @@ async function startScanner() {
 
         if (error.name === "NotAllowedError") {
             message =
-                "مجوز دوربین داده نشده است. دسترسی دوربین برنامه را در تنظیمات اندروید فعال کن.";
-        } else if (error.name === "NotFoundError") {
-            message =
-                "دوربین مناسبی در دستگاه پیدا نشد.";
-        } else if (error.name === "NotReadableError") {
+               
             message =
                 "دوربین توسط برنامه دیگری در حال استفاده است.";
         } else if (error.message) {
