@@ -873,18 +873,303 @@ function openCategory(c){currentCategory=c;$("detailEmoji").textContent=c.emoji;
 function openPanel(title,html){$("featureTitle").textContent=title;$("featureBody").innerHTML=html;$("featurePanel").hidden=false;$("featurePanel").scrollTop=0}
 function closePanel(){stopScanner();$("featurePanel").hidden=true}
 $("featureClose").addEventListener("click",closePanel);$("featurePanel").addEventListener("click",e=>{if(e.target.id==="featurePanel")closePanel()});
-function servicePanel(category=currentCategory){if(!category)return;const list=services[category.name]||[],saved=read(STORE.favorites,[]);const cards=list.map(x=>{const on=saved.includes(x);return `<div class="feature-row"><button class="feature-choice" style="width:100%" type="button" data-pick-service="${escapeAttr(x)}">${escapeHtml(x)}<small>انتخاب خدمت و ثبت درخواست</small></button><button class="feature-secondary" type="button" data-favorite="${escapeAttr(x)}">${on?"★ حذف از علاقه‌مندی‌ها":"☆ افزودن به علاقه‌مندی‌ها"}</button></div>`}).join("");openPanel(category.name,`<p>${escapeHtml(category.desc)}. خدمت موردنظرت را انتخاب کن تا فرم درخواست و زمان‌بندی باز شود.</p><div class="feature-list">${cards}</div>`)}
-function toggleFavorite(name){const list=read(STORE.favorites,[]),i=list.indexOf(name);if(i>=0)list.splice(i,1);else list.push(name);write(STORE.favorites,list);return i<0}
-function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function escapeAttr(v){return escapeHtml(v)}
-function bookingForm(service,category=currentCategory){currentService=service;const profile=read(STORE.profile,{});openPanel("ثبت درخواست · "+service,`<p>این فرم درخواست شما را روی همین دستگاه ذخیره می‌کند؛ ثبت درخواست به‌معنی تأیید رزرو نیست و برای هماهنگی نهایی باید با ارائه‌دهنده خدمت ارتباط برقرار شود.</p><form id="bookingForm" class="feature-form"><label>نام و نام خانوادگی<input name="name" required value="${escapeAttr(profile.name||"")}" placeholder="نام شما"></label><label>شماره تماس<input name="phone" required inputmode="tel" value="${escapeAttr(profile.phone||"")}" placeholder="شماره تماس"></label><div class="feature-inline"><label>تاریخ مراسم<input name="date" type="date"></label><label>ساعت پیشنهادی<input name="time" type="time"></label></div><label>تعداد مهمانان (در صورت نیاز)<input name="guests" type="number" min="1" placeholder="مثلاً ۱۰۰"></label><label>بودجه تقریبی (اختیاری)<input name="budget" placeholder="مثلاً ۲۰ تا ۳۰ میلیون تومان"></label><label>توضیحات و خواسته‌ها<textarea name="note" placeholder="جزئیات موردنظرت را بنویس..."></textarea></label><button class="feature-primary" type="submit">ذخیره درخواست روی دستگاه</button></form>`)}
-$("featureBody").addEventListener("submit",e=>{if(e.target.id!=="bookingForm")return;e.preventDefault();const d=Object.fromEntries(new FormData(e.target).entries());const requests=read(STORE.requests,[]);const id="HAM-"+Date.now().toString(36).toUpperCase();requests.unshift({id,category:currentCategory?.name||"",service:currentService,...d,createdAt:new Date().toISOString(),status:"ذخیره‌شده روی دستگاه"});write(STORE.requests,requests);const profile=read(STORE.profile,{});profile.name=d.name;profile.phone=d.phone;write(STORE.profile,profile);openPanel("درخواست ذخیره شد",`<div class="feature-empty"><strong>کد پیگیری: ${id}</strong><p>درخواست روی همین دستگاه ذخیره شد. هنوز رزرو قطعی یا ارسال اینترنتی انجام نشده است.</p><button class="feature-primary" type="button" data-open-account="requests">مشاهده درخواست‌ها</button></div>`)});
-document.addEventListener("click",e=>{const favorite=e.target.closest("[data-favorite]");if(favorite){toggleFavorite(favorite.dataset.favorite);if(currentCategory)servicePanel(currentCategory);else accountPanel("favorites");return}const removeFavorite=e.target.closest("[data-remove-favorite]");if(removeFavorite){toggleFavorite(removeFavorite.dataset.removeFavorite);accountPanel("favorites");return}const pick=e.target.closest("[data-pick-service]");if(pick){bookingForm(pick.dataset.pickService);return}const salon=e.target.closest("[data-salon-service]");if(salon){bookingForm(salon.dataset.salonService);return}const salonBooking=e.target.closest("[data-salon-booking]");if(salonBooking){servicePanel(currentCategory);return}const photo=e.target.closest("[data-photo-service]");if(photo){bookingForm(photo.dataset.photoService);return}const mez=e.target.closest("[data-mezon-service]");if(mez){bookingForm(mez.dataset.mezonService);return}const hall=e.target.closest("[data-hall-service]");if(hall){bookingForm(hall.dataset.hallService);return}const dj=e.target.closest("[data-dj-service]");if(dj){bookingForm(dj.dataset.djService);return}const flower=e.target.closest("[data-flower-service]");if(flower){bookingForm(flower.dataset.flowerService);return}const flowerBooking=e.target.closest("[data-flower-booking]");if(flowerBooking){servicePanel(currentCategory);return}const raqs=e.target.closest("[data-raqs-service]");if(raqs){bookingForm(raqs.dataset.raqsService);return}const raqsBooking=e.target.closest("[data-raqs-booking]");if(raqsBooking){bookingForm("رزرو کلاس آنلاین");return}const tavalod=e.target.closest("[data-tavalod-service]");if(tavalod){bookingForm(tavalod.dataset.tavalodService);return}const tavalodBooking=e.target.closest("[data-tavalod-booking]");if(tavalodBooking){bookingForm("رزرو آنلاین تولد و دکوراسیون");return}const carRental=e.target.closest("[data-car-rental-service]");if(carRental){bookingForm(carRental.dataset.carRentalService);return}const carRentalBooking=e.target.closest("[data-car-rental-booking]");if(carRentalBooking){bookingForm("رزرو آنلاین اجاره خودرو");return}const account=e.target.closest("[data-open-account]");if(account){accountPanel(account.dataset.openAccount);return}const project=e.target.closest("[data-photo-project]");if(project){photoProjectPanel();return}const action=e.target.closest("[data-feature-action]");if(action){const a=action.dataset.featureAction;if(a==="scan")scanPanel();if(a==="account")accountPanel();if(a==="city")cityPanel();if(a==="services")servicePanel();if(a==="backup")backupPanel();if(a==="photo-project")photoProjectPanel();}});
-$("detailServicesEntry").addEventListener("click",()=>servicePanel());
-// Search across every category and service, including categories not shown as image hotspots.
-function searchItems(q){if(!q)return categories.map(c=>({label:c.name,category:c,service:null}));const out=[];for(const c of categories){if(c.name.includes(q)||c.desc.includes(q))out.push({label:c.name,category:c,service:null});for(const s of services[c.name]||[])if(s.includes(q))out.push({label:s,category:c,service:s})}return out.slice(0,12)}
-function renderSearchResults(q){const box=$("searchPanelResults");if(!box)return;const found=q.trim()?searchItems(q.trim()):[];box.innerHTML=found.length?found.map((x,i)=>`<button class="search-result" type="button" data-search-index="${i}">${escapeHtml(x.label)} <small>· ${escapeHtml(x.category.name)}</small></button>`).join(""):q.trim()?`<div class="feature-empty">موردی با این عبارت پیدا نشد.</div>`:`<div class="feature-empty">نام صنف یا خدمت موردنظرت را بنویس.</div>`;box._items=found}
-function searchPanel(){openPanel("جست‌وجو در هماهنگ",`<p>نام صنف یا خدمت موردنظرت را وارد کن.</p><div class="feature-form"><input id="searchPanelInput" type="search" autocomplete="off" placeholder="مثلاً گردشگری، آرایش، تالار..." aria-label="جست‌وجوی صنف یا خدمت"></div><div id="searchPanelResults" class="feature-list" aria-live="polite"><div class="feature-empty">نام صنف یا خدمت موردنظرت را بنویس.</div></div>`);const input=$("searchPanelInput");input.addEventListener("input",e=>renderSearchResults(e.target.value));setTimeout(()=>input.focus(),80)}
 $("featureBody").addEventListener("click",e=>{const b=e.target.closest("[data-search-index]");if(!b)return;const box=$("searchPanelResults"),x=box?._items?.[Number(b.dataset.searchIndex)];if(!x)return;closePanel();if(x.service){currentCategory=x.category;bookingForm(x.service,x.category)}else openCategory(x.category)});
+
+let scanControls = null;
+let scanReader = null;
+let scanActive = false;
+
+function scanPanel() {
+    stopScanner();
+
+    openPanel("اسکن QR و بارکد", `
+        <p>
+            دوربین پشت گوشی را فعال کن و QR یا بارکد را مقابل آن بگیر.
+            اسکن و تشخیص کد روی خود دستگاه انجام می‌شود.
+        </p>
+
+        <div class="feature-form">
+
+            <video
+                id="scanVideo"
+                autoplay
+                playsinline
+                muted
+                style="
+                    display:none;
+                    width:100%;
+                    max-height:320px;
+                    min-height:220px;
+                    object-fit:cover;
+                    border-radius:16px;
+                    background:#000;
+                ">
+            </video>
+
+            <div class="feature-inline">
+                <button class="feature-primary" id="startScan" type="button">
+                    فعال‌کردن دوربین
+                </button>
+
+                <button class="feature-secondary" id="stopScan" type="button">
+                    توقف دوربین
+                </button>
+            </div>
+
+            <label>
+                ورود دستی کد
+                <input id="manualCode" placeholder="کد QR یا بارکد">
+            </label>
+
+            <button class="feature-primary" id="lookupCode" type="button">
+                بررسی کد
+            </button>
+
+            <div id="scanOutput" class="feature-empty" aria-live="polite">
+                آماده اسکن؛ دوربین را فعال کن.
+            </div>
+
+            <label>
+                خواندن کد از تصویر
+                <input id="scanImage" type="file" accept="image/*">
+            </label>
+
+        </div>
+    `);
+}
+
+function createZXingReader() {
+    if (
+        !window.ZXingBrowser ||
+        !window.ZXingBrowser.BrowserMultiFormatReader
+    ) {
+        throw new Error(
+            "کتابخانه اسکن آفلاین بارگذاری نشده است."
+        );
+    }
+
+    return new window.ZXingBrowser.BrowserMultiFormatReader();
+}
+
+async function startScanner() {
+
+    stopScanner();
+
+    const output = $("scanOutput");
+    const video = $("scanVideo");
+
+    if (!output || !video) return;
+
+    if (
+        !window.isSecureContext ||
+        !navigator.mediaDevices ||
+        !navigator.mediaDevices.getUserMedia
+    ) {
+        output.textContent =
+            "دسترسی امن دوربین فراهم نیست. تنظیم WebViewAssetLoader و نشانی appassets را بررسی کن.";
+        return;
+    }
+
+    try {
+        scanReader = createZXingReader();
+
+        video.style.display = "block";
+
+        output.textContent =
+            "در حال درخواست دسترسی به دوربین پشت گوشی...";
+
+        scanActive = true;
+
+        const controls = await scanReader.decodeFromVideoDevice(
+            undefined,
+            video,
+
+            (result, error, callbackControls) => {
+
+                if (!scanActive || !result) return;
+
+                const value = result.getText();
+
+                scanActive = false;
+
+                try {
+                    if (callbackControls) {
+                        callbackControls.stop();
+                    }
+                } catch (e) {}
+
+                if (
+                    scanControls &&
+                    scanControls !== callbackControls
+                ) {
+                    try {
+                        scanControls.stop();
+                    } catch (e) {}
+                }
+
+                scanControls = null;
+
+                $("manualCode").value = value;
+
+                lookupScannedCode(value);
+            }
+        );
+
+        scanControls = controls;
+
+        if (!scanActive) {
+            controls.stop();
+            scanControls = null;
+        } else {
+            output.textContent =
+                "دوربین فعال است. کد را مقابل دوربین پشت گوشی بگیر.";
+        }
+
+    } catch (error) {
+
+        scanActive = false;
+
+        try {
+            scanControls?.stop();
+        } catch (e) {}
+
+        scanControls = null;
+
+        video.style.display = "none";
+
+        let message = "راه‌اندازی دوربین ناموفق بود.";
+
+        if (error.name === "NotAllowedError") {
+            message =
+                "مجوز دوربین داده نشده است. دسترسی دوربین برنامه را در تنظیمات اندروید فعال کن.";
+        } else if (error.name === "NotFoundError") {
+            message =
+                "دوربین مناسبی در دستگاه پیدا نشد.";
+        } else if (error.name === "NotReadableError") {
+            message =
+                "دوربین توسط برنامه دیگری در حال استفاده است.";
+        } else if (error.message) {
+            message += " " + error.message;
+        }
+
+        output.textContent = message;
+    }
+}
+
+function stopScanner() {
+
+    scanActive = false;
+
+    if (scanControls) {
+        try {
+            scanControls.stop();
+        } catch (e) {}
+    }
+
+    scanControls = null;
+
+    const video = $("scanVideo");
+
+    if (video) {
+        try {
+            video.pause();
+
+            if (video.srcObject) {
+                video.srcObject
+                    .getTracks()
+                    .forEach(track => track.stop());
+            }
+
+            video.srcObject = null;
+        } catch (e) {}
+
+        video.style.display = "none";
+    }
+}
+
+function lookupScannedCode(code) {
+
+    const value = String(code || "").trim();
+
+    if (!value) {
+        $("scanOutput").textContent =
+            "لطفاً یک کد وارد یا اسکن کن.";
+        return;
+    }
+
+    const req = read(STORE.requests, []).find(
+        x =>
+            String(x.id || "").toLowerCase() ===
+            value.toLowerCase()
+    );
+
+    $("scanOutput").textContent = req
+        ? `درخواست پیدا شد: ${req.service} · ${req.id}`
+        : `کد خوانده شد: ${value}. در اطلاعات محلی هماهنگ پرونده‌ای با این کد ثبت نشده است.`;
+}
+
+$("featureBody").addEventListener("click", e => {
+
+    if (e.target.id === "startScan") {
+        startScanner();
+    }
+
+    if (e.target.id === "stopScan") {
+        stopScanner();
+
+        const output = $("scanOutput");
+
+        if (output) {
+            output.textContent = "دوربین متوقف شد.";
+        }
+    }
+
+    if (e.target.id === "lookupCode") {
+        lookupScannedCode($("manualCode").value);
+    }
+});
+
+$("featureBody").addEventListener("change", async e => {
+
+    if (e.target.id !== "scanImage") return;
+
+    const file = e.target.files[0];
+
+    if (!file) return;
+
+    const output = $("scanOutput");
+
+    try {
+
+        const reader = createZXingReader();
+
+        output.textContent =
+            "در حال خواندن تصویر...";
+
+        const imageUrl = URL.createObjectURL(file);
+
+        try {
+
+            const result = await reader.decodeFromImageUrl(imageUrl);
+
+            const value = result.getText();
+
+            $("manualCode").value = value;
+
+            lookupScannedCode(value);
+
+        } finally {
+            URL.revokeObjectURL(imageUrl);
+        }
+
+    } catch (error) {
+
+        output.textContent =
+            error.name === "NotFoundException"
+                ? "هیچ QR یا بارکدی در تصویر پیدا نشد."
+                : "خواندن تصویر ناموفق بود: " + error.message;
+    }
+});
 // Navigation hotspots on the image-based pages.
 document.querySelectorAll("[data-home-action]").forEach(b=>b.addEventListener("click",()=>{const a=b.dataset.homeAction;if(a==="categories")openBrowse();else if(a==="search")searchPanel();else if(a==="home")enterHome();else if(a==="scan"||a==="barcode")scanPanel()}));
 document.querySelectorAll("[data-nav],[data-photo-nav],[data-mezon-nav],[data-hall-nav],[data-dj-nav]").forEach(b=>b.addEventListener("click",()=>{const a=b.dataset.nav||b.dataset.photoNav||b.dataset.mezonNav||b.dataset.hallNav||b.dataset.djNav;if(a==="home")enterHome();else if(a==="categories")openBrowse();else if(a==="search")searchPanel();else if(a==="scan")scanPanel();else if(a==="profile")accountPanel();else if(a==="neyshabur")cityPanel();else if(a==="more")morePanel()}));
@@ -902,6 +1187,7 @@ $("featureBody").addEventListener("submit",e=>{if(e.target.id!=="projectForm")re
 $("featureBody").addEventListener("click",async e=>{const b=e.target.closest("[data-share-project]");if(!b)return;const p=read(STORE.projects,[]).find(x=>x.id===b.dataset.shareProject);if(!p)return;const encoded=btoa(unescape(encodeURIComponent(JSON.stringify({title:p.title,people:p.people}))));const url=location.href.split("#")[0]+"#hamahang-photo="+encoded;try{if(navigator.share)await navigator.share({title:"پروژه هماهنگ · "+p.title,text:"فهرست افراد پروژه",url});else{await navigator.clipboard.writeText(url);alert("لینک پروژه کپی شد.")}}catch(err){if(err.name!=="AbortError")alert("کپی خودکار ممکن نشد؛ لینک را از نوار نشانی مرورگر بردار.")}});
 function backupPanel(){openPanel("پشتیبان و بازیابی",`<p>از اطلاعات محلی حساب، درخواست‌ها، علاقه‌مندی‌ها و پروژه‌ها یک فایل پشتیبان رمزگذاری‌شده بساز یا آن را بازیابی کن.</p><div class="feature-form"><label>گذرواژه پشتیبان<input id="backupPass" type="password" minlength="10" placeholder="حداقل ۱۰ نویسه"></label><button class="feature-primary" id="makeBackup">ساخت پشتیبان رمزگذاری‌شده</button><label>انتخاب فایل پشتیبان<input id="restoreFile" type="file" accept=".hmbak,application/json"></label><button class="feature-secondary" id="restoreBackup">بازیابی اطلاعات</button></div>`)}
 $("featureBody").addEventListener("click",async e=>{if(e.target.id==="makeBackup"){const pass=$("backupPass").value;if(pass.length<10){alert("گذرواژه باید حداقل ۱۰ نویسه باشد.");return}if(!crypto?.subtle){alert("رمزگذاری در این مرورگر/نشانی در دسترس نیست؛ از HTTPS یا localhost استفاده کن.");return}const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]);const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:250000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt"]);const data=new TextEncoder().encode(JSON.stringify(Object.fromEntries(Object.values(STORE).map(k=>[k,read(k,null)]))));const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,data);const b64=a=>btoa(String.fromCharCode(...a));const blob=new Blob([JSON.stringify({format:"HAMAHANG_LOCAL_BACKUP_V2",salt:b64(salt),iv:b64(iv),cipher:b64(new Uint8Array(cipher))})],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="hamahang-backup-"+new Date().toISOString().slice(0,10)+".hmbak";a.click();URL.revokeObjectURL(a.href);return}if(e.target.id==="restoreBackup"){const file=$("restoreFile").files[0],pass=$("backupPass").value;if(!file||!pass){alert("فایل و گذرواژه پشتیبان را انتخاب کن.");return}try{const obj=JSON.parse(await file.text());if(obj.format!=="HAMAHANG_LOCAL_BACKUP_V2")throw Error("format");const unb64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]);const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:unb64(obj.salt),iterations:250000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(obj.iv)},key,unb64(obj.cipher));const data=JSON.parse(new TextDecoder().decode(plain));for(const k of Object.values(STORE))if(k in data)write(k,data[k]);openPanel("بازیابی انجام شد",`<div class="feature-empty">اطلاعات پشتیبان روی این دستگاه بازیابی شد.</div>`)}catch{alert("بازیابی ناموفق بود؛ گذرواژه یا فایل را بررسی کن.")}}});
+  
 function scanPanel(){openPanel("اسکن QR و بارکد",`<p>کد QR یا بارکد را با دوربین بخوان یا کد را دستی وارد کن. برای استفاده از دوربین معمولاً باید صفحه با HTTPS یا localhost باز شده باشد.</p><div class="feature-form"><video id="scanVideo" playsinline muted style="display:none;width:100%;max-height:260px;border-radius:14px;background:#000"></video><div class="feature-inline"><button class="feature-primary" id="startScan">فعال‌کردن دوربین</button><button class="feature-secondary" id="stopScan">توقف دوربین</button></div><label>ورود دستی کد<input id="manualCode" placeholder="کد QR یا بارکد"></label><button class="feature-primary" id="lookupCode">بررسی کد</button><div id="scanOutput" class="feature-empty">نتیجه اسکن اینجا نمایش داده می‌شود.</div><label>خواندن از تصویر<input id="scanImage" type="file" accept="image/*"></label></div>`)}
 async function startScanner(){if(!("BarcodeDetector"in window)||!navigator.mediaDevices?.getUserMedia){$("scanOutput").textContent="این مرورگر اسکن دوربین را پشتیبانی نمی‌کند؛ از ورود دستی کد استفاده کن.";return}try{const detector=new BarcodeDetector({formats:["qr_code","code_128","code_39","ean_13","ean_8","upc_a","upc_e"]});scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});const v=$("scanVideo");v.srcObject=scanStream;v.style.display="block";await v.play();scanActive=true;const tick=async()=>{if(!scanActive)return;try{const codes=await detector.detect(v);if(codes.length){scanActive=false;$("manualCode").value=codes[0].rawValue;lookupScannedCode(codes[0].rawValue);stopScanner();return}}catch{}if(scanActive)requestAnimationFrame(tick)};tick()}catch(err){$("scanOutput").textContent="دسترسی دوربین ممکن نشد: "+err.message}}
 function stopScanner(){scanActive=false;if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}const v=$("scanVideo");if(v){v.pause();v.srcObject=null;v.style.display="none"}}
