@@ -6,7 +6,9 @@ plugins {
 android {
     namespace 'com.hamahang.app'
     compileSdk 35
-
+dependencies {
+    implementation "androidx.webkit:webkit:1.18.0"
+}
     defaultConfig {
         applicationId "com.hamahang.app.test"
         minSdk 23
