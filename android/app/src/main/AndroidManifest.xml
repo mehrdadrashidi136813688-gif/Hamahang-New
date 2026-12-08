@@ -10,6 +10,7 @@
         android:required="false" />
 
     <application
+        android:enableOnBackInvokedCallback="false"
         android:allowBackup="true"
         android:label="هماهنگ آزمایشی"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
