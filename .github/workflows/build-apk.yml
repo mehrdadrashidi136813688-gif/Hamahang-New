@@ -80,7 +80,7 @@ jobs:
 
           echo "ANDROID_KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
 
-      - name: Build permanently signed APK
+      -       - name: Build permanently signed APK
         shell: bash
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -94,14 +94,13 @@ jobs:
           test -n "$ANDROID_KEY_ALIAS"
           test -n "$ANDROID_KEY_PASSWORD"
 
-          gradle -p android assembleDebug
+          gradle -p android assembleDebug --stacktrace
 
       - name: Verify APK signature
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" \
             verify --verbose --print-certs \
             android/app/build/outputs/apk/debug/app-debug.apk
-
       - name: Remove temporary signing key
         if: always()
         run: |
