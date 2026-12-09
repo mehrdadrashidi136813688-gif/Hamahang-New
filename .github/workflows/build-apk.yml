@@ -18,6 +18,17 @@ jobs:
       - name: Checkout project
         uses: actions/checkout@v4
 
+      - name: Validate Android manifest XML
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+
+          path = "android/app/src/main/AndroidManifest.xml"
+          ET.parse(path)
+          print("AndroidManifest.xml is valid XML")
+          PY
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
