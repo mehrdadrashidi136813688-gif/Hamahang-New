@@ -42,6 +42,7 @@ jobs:
           gradle-version: '8.9'
 
       - name: Copy website files
+        shell: bash
         run: |
           set -e
           mkdir -p android/app/src/main/assets
